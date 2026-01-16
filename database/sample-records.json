@@ -1,0 +1,152 @@
+[
+  {
+    "_id": "679f8a1e2b3c4d5e6f7a8b9c",
+    "raw_data": {
+      "course_name": "Introduction to Python",
+      "course_duration": "4-6 weeks",
+      "satisfaction_overall": 5,
+      "satisfaction_clarity": 4,
+      "satisfaction_usefulness": 5,
+      "difficulty_level": "Balanced",
+      "feedback_liked": "The hands-on coding exercises were excellent. I especially loved the real-world project examples.",
+      "feedback_improvements": "Could include more advanced topics like decorators and generators.",
+      "feedback_confusing": "None, everything was clear.",
+      "recommendation": "Yes"
+    },
+    "analysis": {
+      "average_satisfaction_score": 4.67,
+      "satisfaction_category": "Satisfied",
+      "sentiment": {
+        "classification": "Positive",
+        "confidence_score": 0.94,
+        "reason": "Student expressed strong satisfaction with hands-on exercises and found the course clear and valuable."
+      },
+      "user_satisfied": true
+    },
+    "metadata": {
+      "timestamp": "2026-01-16T10:30:00Z",
+      "source": "Google Form",
+      "workflow_execution_id": "exec_abc123"
+    }
+  },
+  {
+    "_id": "679f8a2f3c4d5e6f7a8b9c0d",
+    "raw_data": {
+      "course_name": "Advanced Machine Learning",
+      "course_duration": "6+ weeks",
+      "satisfaction_overall": 3,
+      "satisfaction_clarity": 2,
+      "satisfaction_usefulness": 4,
+      "difficulty_level": "Too advanced",
+      "feedback_liked": "The content was comprehensive and covered cutting-edge topics.",
+      "feedback_improvements": "The explanations were too fast and assumed prior knowledge that wasn't mentioned in prerequisites.",
+      "feedback_confusing": "Neural network backpropagation and gradient descent optimization were very confusing.",
+      "recommendation": "Maybe"
+    },
+    "analysis": {
+      "average_satisfaction_score": 3.0,
+      "satisfaction_category": "Neutral",
+      "sentiment": {
+        "classification": "Negative",
+        "confidence_score": 0.78,
+        "reason": "Student found the course too advanced with confusing explanations, despite appreciating the comprehensive content."
+      },
+      "user_satisfied": false
+    },
+    "metadata": {
+      "timestamp": "2026-01-16T11:45:00Z",
+      "source": "Google Form",
+      "workflow_execution_id": "exec_def456"
+    }
+  },
+  {
+    "_id": "679f8a404d5e6f7a8b9c0d1e",
+    "raw_data": {
+      "course_name": "Web Development Bootcamp",
+      "course_duration": "4-6 weeks",
+      "satisfaction_overall": 4,
+      "satisfaction_clarity": 4,
+      "satisfaction_usefulness": 3,
+      "difficulty_level": "Too basic",
+      "feedback_liked": "Good introduction to HTML, CSS, and JavaScript basics.",
+      "feedback_improvements": "Would benefit from more modern frameworks like React or Vue.",
+      "feedback_confusing": "Nothing was confusing, but it was a bit too simple for intermediate developers.",
+      "recommendation": "Maybe"
+    },
+    "analysis": {
+      "average_satisfaction_score": 3.67,
+      "satisfaction_category": "Neutral",
+      "sentiment": {
+        "classification": "Neutral",
+        "confidence_score": 0.82,
+        "reason": "Student found the course adequate but too basic for their skill level, suggesting it's better suited for beginners."
+      },
+      "user_satisfied": false
+    },
+    "metadata": {
+      "timestamp": "2026-01-16T14:20:00Z",
+      "source": "Google Form",
+      "workflow_execution_id": "exec_ghi789"
+    }
+  },
+  {
+    "_id": "679f8a515e6f7a8b9c0d1e2f",
+    "raw_data": {
+      "course_name": "Data Science Fundamentals",
+      "course_duration": "2-4 weeks",
+      "satisfaction_overall": 2,
+      "satisfaction_clarity": 2,
+      "satisfaction_usefulness": 3,
+      "difficulty_level": "Too advanced",
+      "feedback_liked": "The datasets used in examples were interesting and relevant.",
+      "feedback_improvements": "The course jumped too quickly into complex statistical concepts without proper foundation.",
+      "feedback_confusing": "Hypothesis testing, p-values, and regression analysis were very poorly explained.",
+      "recommendation": "No"
+    },
+    "analysis": {
+      "average_satisfaction_score": 2.33,
+      "satisfaction_category": "Dissatisfied",
+      "sentiment": {
+        "classification": "Negative",
+        "confidence_score": 0.89,
+        "reason": "Student expressed significant frustration with the course pace and unclear explanations of core concepts."
+      },
+      "user_satisfied": false
+    },
+    "metadata": {
+      "timestamp": "2026-01-16T16:00:00Z",
+      "source": "Google Form",
+      "workflow_execution_id": "exec_jkl012"
+    }
+  },
+  {
+    "_id": "679f8a626f7a8b9c0d1e2f3a",
+    "raw_data": {
+      "course_name": "Cloud Computing with AWS",
+      "course_duration": "4-6 weeks",
+      "satisfaction_overall": 5,
+      "satisfaction_clarity": 5,
+      "satisfaction_usefulness": 5,
+      "difficulty_level": "Balanced",
+      "feedback_liked": "Excellent practical labs with real AWS console access. The instructor explained complex concepts very clearly.",
+      "feedback_improvements": "Maybe add more content on cost optimization strategies.",
+      "feedback_confusing": "Nothing was confusing. Well-structured course.",
+      "recommendation": "Yes"
+    },
+    "analysis": {
+      "average_satisfaction_score": 5.0,
+      "satisfaction_category": "Satisfied",
+      "sentiment": {
+        "classification": "Positive",
+        "confidence_score": 0.97,
+        "reason": "Student was highly satisfied with practical labs, clear explanations, and overall course structure."
+      },
+      "user_satisfied": true
+    },
+    "metadata": {
+      "timestamp": "2026-01-16T18:30:00Z",
+      "source": "API",
+      "workflow_execution_id": "exec_mno345"
+    }
+  }
+]

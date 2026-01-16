@@ -1,0 +1,344 @@
+{
+    "name": "Course Feedback Automation",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "course-feedback",
+                "responseMode": "responseNode",
+                "options": {}
+            },
+            "id": "webhook-node",
+            "name": "Webhook: POST /course-feedback",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+                260,
+                300
+            ],
+            "webhookId": "course-feedback-webhook"
+        },
+        {
+            "parameters": {
+                "pollTimes": {
+                    "item": [
+                        {
+                            "mode": "everyMinute"
+                        }
+                    ]
+                },
+                "documentId": {
+                    "__rl": true,
+                    "mode": "list",
+                    "value": ""
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "mode": "list",
+                    "value": ""
+                },
+                "event": "rowAdded",
+                "options": {}
+            },
+            "id": "sheets-trigger",
+            "name": "Google Sheets Trigger",
+            "type": "n8n-nodes-base.googleSheetsTrigger",
+            "typeVersion": 1,
+            "position": [
+                260,
+                100
+            ],
+            "credentials": {
+                "googleSheetsOAuth2Api": {
+                    "id": "CONFIGURE_YOUR_CREDENTIALS",
+                    "name": "Google Sheets account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "// Extract and structure form data from Google Sheets row\nconst row = $input.first().json;\n\n// Map column indices to field names\n// Adjust these based on your actual sheet column order\nconst formData = {\n  course_name: row['Course Name'] || row['B'] || '',\n  course_duration: row['Course Duration'] || row['C'] || '',\n  satisfaction_overall: parseInt(row['Overall satisfaction with the course'] || row['D'] || 0),\n  satisfaction_clarity: parseInt(row['Clarity of explanation'] || row['E'] || 0),\n  satisfaction_usefulness: parseInt(row['Usefulness of the course'] || row['F'] || 0),\n  difficulty_level: row['Course difficulty level'] || row['G'] || '',\n  feedback_liked: row['What did you like most about this course?'] || row['H'] || '',\n  feedback_improvements: row['What did you dislike or feel could be improved?'] || row['I'] || '',\n  feedback_confusing: row['Any topic you found confusing or poorly explained?'] || row['J'] || '',\n  recommendation: row['Would you recommend this course to others?'] || row['K'] || '',\n  timestamp: row['Timestamp'] || row['A'] || new Date().toISOString()\n};\n\nreturn [{ json: formData }];"
+            },
+            "id": "data-extraction",
+            "name": "Extract Form Data",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                480,
+                100
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "// Extract data from webhook POST request\nconst body = $input.first().json;\n\n// Support both direct field submission and nested structure\nconst formData = {\n  course_name: body.course_name || '',\n  course_duration: body.course_duration || '',\n  satisfaction_overall: body.satisfaction_scores?.[0] || body.satisfaction_overall || 0,\n  satisfaction_clarity: body.satisfaction_scores?.[1] || body.satisfaction_clarity || 0,\n  satisfaction_usefulness: body.satisfaction_scores?.[2] || body.satisfaction_usefulness || 0,\n  difficulty_level: body.difficulty_level || 'Balanced',\n  feedback_liked: body.feedback_text || body.feedback_liked || '',\n  feedback_improvements: body.feedback_improvements || '',\n  feedback_confusing: body.feedback_confusing || '',\n  recommendation: body.recommendation || 'Maybe',\n  timestamp: new Date().toISOString()\n};\n\nreturn [{ json: formData }];"
+            },
+            "id": "webhook-data-extraction",
+            "name": "Extract Webhook Data",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                480,
+                300
+            ]
+        },
+        {
+            "parameters": {},
+            "id": "merge-sources",
+            "name": "Merge Data Sources",
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3,
+            "position": [
+                700,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "// Calculate satisfaction score and category\nconst data = $input.first().json;\n\nconst scores = [\n  data.satisfaction_overall,\n  data.satisfaction_clarity,\n  data.satisfaction_usefulness\n].filter(s => s > 0);\n\nconst avgScore = scores.length > 0 \n  ? scores.reduce((a, b) => a + b, 0) / scores.length \n  : 0;\n\n// Round to 2 decimal places\nconst roundedScore = Math.round(avgScore * 100) / 100;\n\n// Categorize satisfaction level\nlet category;\nif (roundedScore >= 4.0) {\n  category = 'Satisfied';\n} else if (roundedScore >= 3.0) {\n  category = 'Neutral';\n} else {\n  category = 'Dissatisfied';\n}\n\nreturn [{\n  json: {\n    ...data,\n    satisfaction_analysis: {\n      average_score: roundedScore,\n      category: category\n    }\n  }\n}];"
+            },
+            "id": "satisfaction-calculator",
+            "name": "Calculate Satisfaction Score",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                920,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "model": "gpt-4",
+                "messages": {
+                    "values": [
+                        {
+                            "content": "=Analyze the following student course feedback and classify the sentiment as Positive, Neutral, or Negative. Also provide a confidence score between 0 and 1, and a short reason for the classification.\n\nFeedback:\n- What they liked: {{ $json.feedback_liked }}\n- Areas for improvement: {{ $json.feedback_improvements }}\n- Confusing topics: {{ $json.feedback_confusing }}\n- Would recommend: {{ $json.recommendation }}\n\nRespond ONLY with a valid JSON object in this exact format:\n{\n  \"classification\": \"Positive\" | \"Neutral\" | \"Negative\",\n  \"confidence_score\": 0.0 to 1.0,\n  \"reason\": \"Brief explanation\"\n}"
+                        }
+                    ]
+                },
+                "options": {
+                    "temperature": 0.3
+                }
+            },
+            "id": "ai-sentiment",
+            "name": "AI Sentiment Analysis",
+            "type": "@n8n/n8n-nodes-langchain.openAi",
+            "typeVersion": 1.4,
+            "position": [
+                1140,
+                200
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "CONFIGURE_YOUR_CREDENTIALS",
+                    "name": "OpenAI account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "// Parse AI response and combine with satisfaction analysis\nconst data = $input.first().json;\n\n// Parse the AI sentiment response\nlet sentiment;\ntry {\n  // Handle different response formats\n  const aiResponse = data.message?.content || data.text || data.response || '{}';\n  sentiment = typeof aiResponse === 'string' ? JSON.parse(aiResponse) : aiResponse;\n} catch (e) {\n  // Default sentiment if parsing fails\n  sentiment = {\n    classification: 'Neutral',\n    confidence_score: 0.5,\n    reason: 'Unable to analyze sentiment'\n  };\n}\n\n// Get satisfaction data\nconst satAnalysis = data.satisfaction_analysis || { average_score: 0, category: 'Neutral' };\n\n// Determine final verdict\n// User is satisfied if:\n// - Satisfaction category is \"Satisfied\" AND sentiment is not \"Negative\"\n// - OR Satisfaction category is \"Neutral\" AND sentiment is \"Positive\"\nlet userSatisfied = false;\nif (satAnalysis.category === 'Satisfied' && sentiment.classification !== 'Negative') {\n  userSatisfied = true;\n} else if (satAnalysis.category === 'Neutral' && sentiment.classification === 'Positive') {\n  userSatisfied = true;\n}\n\n// Build final document structure\nconst finalDocument = {\n  raw_data: {\n    course_name: data.course_name,\n    course_duration: data.course_duration,\n    satisfaction_overall: data.satisfaction_overall,\n    satisfaction_clarity: data.satisfaction_clarity,\n    satisfaction_usefulness: data.satisfaction_usefulness,\n    difficulty_level: data.difficulty_level,\n    feedback_liked: data.feedback_liked,\n    feedback_improvements: data.feedback_improvements,\n    feedback_confusing: data.feedback_confusing,\n    recommendation: data.recommendation\n  },\n  analysis: {\n    average_satisfaction_score: satAnalysis.average_score,\n    satisfaction_category: satAnalysis.category,\n    sentiment: {\n      classification: sentiment.classification,\n      confidence_score: sentiment.confidence_score,\n      reason: sentiment.reason\n    },\n    user_satisfied: userSatisfied\n  },\n  metadata: {\n    timestamp: new Date().toISOString(),\n    source: $('Webhook: POST /course-feedback').isExecuted ? 'API' : 'Google Form'\n  }\n};\n\nreturn [{ json: finalDocument }];"
+            },
+            "id": "final-verdict",
+            "name": "Final Verdict",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1360,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "insert",
+                "collection": "feedback_responses",
+                "fields": "={{ $json }}"
+            },
+            "id": "mongodb-insert",
+            "name": "Store in MongoDB",
+            "type": "n8n-nodes-base.mongoDb",
+            "typeVersion": 1.1,
+            "position": [
+                1580,
+                200
+            ],
+            "credentials": {
+                "mongoDb": {
+                    "id": "CONFIGURE_YOUR_CREDENTIALS",
+                    "name": "MongoDB account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "respondWith": "json",
+                "responseBody": "={\n  \"status\": \"success\",\n  \"user_satisfied\": {{ $json.analysis.user_satisfied }},\n  \"sentiment\": \"{{ $json.analysis.sentiment.classification }}\",\n  \"satisfaction_score\": {{ $json.analysis.average_satisfaction_score }},\n  \"satisfaction_category\": \"{{ $json.analysis.satisfaction_category }}\"\n}"
+            },
+            "id": "webhook-response",
+            "name": "Respond to Webhook",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1.1,
+            "position": [
+                1580,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict"
+                    },
+                    "conditions": [
+                        {
+                            "id": "check-webhook",
+                            "leftValue": "={{ $('Webhook: POST /course-feedback').isExecuted }}",
+                            "rightValue": true,
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "equals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "id": "if-webhook",
+            "name": "Is Webhook Request?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2,
+            "position": [
+                1580,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "Google Sheets Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Extract Form Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Webhook: POST /course-feedback": {
+            "main": [
+                [
+                    {
+                        "node": "Extract Webhook Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract Form Data": {
+            "main": [
+                [
+                    {
+                        "node": "Merge Data Sources",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract Webhook Data": {
+            "main": [
+                [
+                    {
+                        "node": "Merge Data Sources",
+                        "type": "main",
+                        "index": 1
+                    }
+                ]
+            ]
+        },
+        "Merge Data Sources": {
+            "main": [
+                [
+                    {
+                        "node": "Calculate Satisfaction Score",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Calculate Satisfaction Score": {
+            "main": [
+                [
+                    {
+                        "node": "AI Sentiment Analysis",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Sentiment Analysis": {
+            "main": [
+                [
+                    {
+                        "node": "Final Verdict",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Final Verdict": {
+            "main": [
+                [
+                    {
+                        "node": "Store in MongoDB",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Is Webhook Request?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Is Webhook Request?": {
+            "main": [
+                [
+                    {
+                        "node": "Respond to Webhook",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                []
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+        "templateCredsSetupCompleted": false,
+        "instanceId": "course-feedback-automation"
+    },
+    "pinData": {},
+    "tags": [
+        {
+            "name": "automation",
+            "id": "1"
+        },
+        {
+            "name": "feedback",
+            "id": "2"
+        }
+    ]
+}
