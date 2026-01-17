@@ -1,8 +1,8 @@
 # Internship Assignment – Course Feedback Automation
 
-An automated feedback analysis system using **n8n** that captures student course feedback from Google Forms, analyzes satisfaction and sentiment using AI, and stores structured insights in MongoDB.
+An automated feedback analysis system using **n8n** that captures student course feedback from Google Forms, analyzes satisfaction and sentiment using AI (Google Gemini), and determines user satisfaction.
 
-![System Architecture](docs/architecture-diagram.png)
+> **Live Demo:** [Google Form](https://forms.gle/bxFDDPaggsxr2W1J8) | [n8n Cloud](https://manishlij.app.n8n.cloud/)
 
 ## 🏗️ System Architecture
 
@@ -39,18 +39,17 @@ An automated feedback analysis system using **n8n** that captures student course
 | **Automation** | n8n |
 | **Form** | Google Forms |
 | **Data Source** | Google Sheets |
-| **AI Analysis** | OpenAI GPT / Google Gemini |
-| **Database** | MongoDB |
+| **AI Analysis** | Google Gemini |
+| **Database** | MongoDB (Optional) |
 | **API** | n8n Webhook |
 
 ## 🚀 Setup Instructions
 
 ### Prerequisites
 
-- [n8n](https://n8n.io/) installed (Desktop, Cloud, or Docker)
-- Google Cloud account with Sheets API enabled
-- OpenAI API key or Google Gemini API key
-- MongoDB Atlas account or local MongoDB instance
+- [n8n](https://n8n.io/) account (Cloud recommended) or local installation
+- Google account for Forms and Sheets
+- Google Gemini API key
 
 ### Step 1: Google Form Setup
 
@@ -65,30 +64,28 @@ An automated feedback analysis system using **n8n** that captures student course
 3. Select [`n8n-workflow/course-feedback-workflow.json`](n8n-workflow/course-feedback-workflow.json)
 4. Configure credentials:
    - Google Sheets OAuth2
-   - OpenAI/Gemini API key
-   - MongoDB connection
+   - Google Gemini API key
 
-### Step 3: MongoDB Setup
+### Step 3: MongoDB Setup (Optional)
 
-1. Create a database named `course_feedback`
-2. Create a collection named `feedback_responses`
-3. Schema documented in [`database/mongodb-schema.md`](database/mongodb-schema.md)
+> **Note:** MongoDB is optional. The workflow logs results in n8n execution history.
+> If you want persistent storage, set up MongoDB Atlas and connect it.
 
 ### Step 4: Environment Configuration
 
 Copy `.env.example` to `.env` and fill in your credentials:
 
 ```bash
+GOOGLE_API_KEY=your_gemini_api_key
 GOOGLE_SHEETS_ID=your_sheet_id
-OPENAI_API_KEY=your_openai_key
-MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/course_feedback
 ```
 
-### Step 5: Activate Workflow
+### Step 5: Activate & Test
 
 1. Open the imported workflow in n8n
-2. Click **Active** toggle to enable
-3. Submit a test form response to verify
+2. Click **Publish** and toggle **Active**
+3. Submit a test form response
+4. Check **Executions** tab to verify
 
 ## 📊 n8n Workflow Explanation
 
@@ -101,7 +98,6 @@ MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/course_feedback
 | **Satisfaction Calculator** | Computes average of rating fields, categorizes as Satisfied/Neutral/Dissatisfied |
 | **AI Sentiment Analyzer** | Sends qualitative feedback to AI for sentiment classification |
 | **Final Verdict** | Combines satisfaction + sentiment into `user_satisfied: true/false` |
-| **MongoDB Insert** | Stores complete record with metadata |
 | **Webhook Endpoint** | Exposes `POST /course-feedback` for external integrations |
 
 ### Satisfaction Logic
@@ -131,9 +127,9 @@ Feedback:
 Respond in JSON format.
 ```
 
-## 🗄️ Database Schema
+## 🗄️ Database Schema (Optional)
 
-See [`database/mongodb-schema.md`](database/mongodb-schema.md) for full schema.
+If using MongoDB, see [`database/mongodb-schema.md`](database/mongodb-schema.md) for schema.
 
 ### Sample Record
 
